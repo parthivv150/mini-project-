@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RGB & Gradient Color Studio</title>
+
+<style>
+:root {
+    --bg: rgb(0,0,0);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Segoe UI", Arial, sans-serif;
+    transition: background 0.5s ease;
+}
+
+.app {
+    width: 420px;
+    background: rgba(255,255,255,0.95);
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 20px;
+}
+
+.preview {
+    height: 140px;
+    border-radius: 14px;
+    border: 2px solid #ddd;
+    margin-bottom: 20px;
+    background: var(--bg);
+    transition: background 0.5s ease;
+}
+
+.control {
+    margin-bottom: 15px;
+}
+
+.label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+input[type="range"] {
+    width: 100%;
+}
+
+.rgb-text {
+    text-align: center;
+    font-weight: bold;
+    margin: 15px 0;
+    background: #f1f1f1;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.copy { background: #4caf50; color: white; }
+.reset { background: #f44336; color: white; }
+
+.mode {
+    width: 100%;
+    margin-top: 10px;
+    background: #2196f3;
+    color: white;
+}
+
+.gradient {
+    background: #9c27b0;
+}
+
+footer {
+    text-align: center;
+    font-size: 12px;
+    color: #777;
+    margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h1>Color Studio 🎨</h1>
+    <div class="subtitle">RGB + Auto + Gradient Animation</div>
+
+    <div class="preview" id="preview"></div>
+
+    <div class="control">
+        <div class="label-row">
+            <span>Red</span><span id="rVal">0</span>
+        </div>
+        <input type="range" min="0" max="255" id="red">
+    </div>
+
+    <div class="control">
+        <div class="label-row">
+            <span>Green</span><span id="gVal">0</span>
+        </div>
+        <input type="range" min="0" max="255" id="green">
+    </div>
+
+    <div class="control">
+        <div class="label-row">
+            <span>Blue</span><span id="bVal">0</span>
+        </div>
+        <input type="range" min="0" max="255" id="blue">
+    </div>
+
+    <div class="rgb-text" id="rgbText">rgb(0,0,0)</div>
+
+    <div class="buttons">
+        <button class="copy" onclick="copyRGB()">Copy RGB</button>
+        <button class="reset" onclick="resetAll()">Reset</button>
+    </div>
+
+    <button class="mode" id="autoBtn" onclick="toggleAuto()">▶ Auto RGB Mode</button>
+    <button class="mode gradient" id="gradBtn" onclick="toggleGradient()">🌈 Gradient Mode</button>
+
+    <footer>
+        Mini Project – HTML | CSS | JavaScript
+    </footer>
+</div>
+
+<script>
+const red = document.getElementById("red");
+const green = document.getElementById("green");
+const blue = document.getElementById("blue");
+
+const rVal = document.getElementById("rVal");
+const gVal = document.getElementById("gVal");
+const bVal = document.getElementById("bVal");
+
+const rgbText = document.getElementById("rgbText");
+const preview = document.getElementById("preview");
+const autoBtn = document.getElementById("autoBtn");
+const gradBtn = document.getElementById("gradBtn");
+
+let autoInterval = null;
+let gradientInterval = null;
+
+function updateRGB() {
+    const r = red.value;
+    const g = green.value;
+    const b = blue.value;
+
+    const color = `rgb(${r}, ${g}, ${b})`;
+    document.documentElement.style.setProperty("--bg", color);
+    preview.style.background = color;
+
+    rVal.textContent = r;
+    gVal.textContent = g;
+    bVal.textContent = b;
+    rgbText.textContent = color;
+}
+
+function copyRGB() {
+    navigator.clipboard.writeText(rgbText.textContent);
+    alert("RGB value copied!");
+}
+
+function resetAll() {
+    stopAuto();
+    stopGradient();
+    red.value = green.value = blue.value = 0;
+    updateRGB();
+}
+
+function toggleAuto() {
+    gradientInterval && stopGradient();
+    autoInterval ? stopAuto() : startAuto();
+}
+
+function startAuto() {
+    autoBtn.textContent = "⏸ Stop Auto RGB";
+    let r=0,g=80,b=160;
+    autoInterval = setInterval(() => {
+        r=(r+3)%256; g=(g+2)%256; b=(b+4)%256;
+        red.value=r; green.value=g; blue.value=b;
+        updateRGB();
+    },50);
+}
+
+function stopAuto() {
+    autoBtn.textContent = "▶ Auto RGB Mode";
+    clearInterval(autoInterval);
+    autoInterval = null;
+}
+
+function toggleGradient() {
+    autoInterval && stopAuto();
+    gradientInterval ? stopGradient() : startGradient();
+}
+
+function startGradient() {
+    gradBtn.textContent = "⏸ Stop Gradient Mode";
+    let angle = 0;
+    gradientInterval = setInterval(() => {
+        angle = (angle + 1) % 360;
+        const grad = `linear-gradient(${angle}deg,
+            rgb(${angle%255},120,255),
+            rgb(255,${angle%255},120),
+            rgb(120,255,${angle%255})
+        )`;
+        document.body.style.background = grad;
+        preview.style.background = grad;
+        rgbText.textContent = "Animated Gradient";
+    },40);
+}
+
+function stopGradient() {
+    gradBtn.textContent = "🌈 Gradient Mode";
+    clearInterval(gradientInterval);
+    gradientInterval = null;
+    updateRGB();
+}
+
+red.oninput = green.oninput = blue.oninput = () => {
+    stopAuto();
+    stopGradient();
+    updateRGB();
+};
+</script>
+
+</body>
+</html>
