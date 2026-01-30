@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Political Polling System</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg: #eef2f7;
+    --card: #ffffff;
+    --text: #1f2937;
+}
+
+/* PAGE */
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: "Segoe UI", sans-serif;
+}
+
+/* CARD */
+.container {
+    width: 380px;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.15);
+    text-align: center;
+}
+
+/* HEADER */
+.session {
+    background: #f1f5f9;
+    padding: 8px;
+    border-radius: 12px;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+/* BUTTONS */
+.vote-btn {
+    width: 100%;
+    border: none;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 12px;
+    font-size: 15px;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.vote-btn:hover {
+    transform: scale(1.03);
+}
+
+.a { background: #6366f1; }
+.b { background: #22c55e; }
+.c { background: #f59e0b; }
+.o { background: #ec4899; }
+
+/* RESULTS */
+.result {
+    margin-top: 15px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.bar {
+    height: 8px;
+    border-radius: 5px;
+    background: #e5e7eb;
+    margin: 4px 0 10px;
+    overflow: hidden;
+}
+
+.fill {
+    height: 100%;
+}
+
+/* CHART CONTAINER (NEW) */
+.chart-box {
+    width: 180px;
+    margin: 15px auto;
+}
+
+/* RESET */
+.reset {
+    margin-top: 15px;
+    background: #c7d2fe;
+    border: none;
+    padding: 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="session">
+        Voting Session Active – Total Votes: <span id="totalVotes">0</span>
+    </div>
+
+    <h2>Which political party do you support?</h2>
+
+    <button class="vote-btn a" onclick="vote(0)">Party A</button>
+    <button class="vote-btn b" onclick="vote(1)">Party B</button>
+    <button class="vote-btn c" onclick="vote(2)">Party C</button>
+    <button class="vote-btn o" onclick="vote(3)">Other / Independent</button>
+
+    <div class="result">
+        Party A – <span id="v0">0</span> votes
+        <div class="bar"><div class="fill a" id="b0"></div></div>
+
+        Party B – <span id="v1">0</span> votes
+        <div class="bar"><div class="fill b" id="b1"></div></div>
+
+        Party C – <span id="v2">0</span> votes
+        <div class="bar"><div class="fill c" id="b2"></div></div>
+
+        Other – <span id="v3">0</span> votes
+        <div class="bar"><div class="fill o" id="b3"></div></div>
+    </div>
+
+    <!-- SMALL PIE CHART -->
+    <div class="chart-box">
+        <canvas id="chart"></canvas>
+    </div>
+
+    <button class="reset" onclick="resetVotes()">Reset Voting Session</button>
+
+</div>
+
+<script>
+let votes = [0, 0, 0, 0];
+let total = 0;
+
+const chart = new Chart(document.getElementById("chart"), {
+    type: "pie",
+    data: {
+        labels: ["Party A", "Party B", "Party C", "Other"],
+        datasets: [{
+            data: votes,
+            backgroundColor: ["#6366f1", "#22c55e", "#f59e0b", "#ec4899"]
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                position: "bottom",
+                labels: { boxWidth: 12 }
+            }
+        }
+    }
+});
+
+function vote(i) {
+    votes[i]++;
+    total++;
+    updateUI();
+}
+
+function updateUI() {
+    document.getElementById("totalVotes").innerText = total;
+
+    votes.forEach((v, i) => {
+        document.getElementById("v" + i).innerText = v;
+        document.getElementById("b" + i).style.width =
+            total ? (v / total) * 100 + "%" : "0%";
+    });
+
+    chart.update();
+}
+
+function resetVotes() {
+    votes = [0, 0, 0, 0];
+    total = 0;
+    chart.data.datasets[0].data = votes;
+    updateUI();
+}
+</script>
+
+</body>
+</html>
