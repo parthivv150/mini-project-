@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Color Studio Pro</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    background: #0f0f16;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.6s ease;
+}
+
+/* App Container */
+.app {
+    width: 440px;
+    padding: 26px;
+    border-radius: 24px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    color: white;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 14px;
+    opacity: 0.8;
+    margin-bottom: 20px;
+}
+
+/* Preview */
+.preview {
+    height: 150px;
+    border-radius: 18px;
+    background: rgb(0,0,0);
+    box-shadow: inset 0 0 25px rgba(0,0,0,0.6);
+    margin-bottom: 22px;
+    transition: background 0.5s ease;
+}
+
+/* Sliders */
+.control {
+    margin-bottom: 16px;
+}
+
+.label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+input[type="range"] {
+    width: 100%;
+}
+
+/* RGB Text */
+.rgb-text {
+    margin: 18px 0;
+    text-align: center;
+    font-weight: bold;
+    letter-spacing: 1px;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.1);
+}
+
+/* =========================
+   ULTRA MODERN BUTTONS
+   ========================= */
+
+.buttons {
+    display: flex;
+    gap: 14px;
+}
+
+/* Neon Gradient Button */
+button {
+    position: relative;
+    flex: 1;
+    height: 52px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+    transition: transform 0.25s ease;
+}
+
+/* Animated neon border */
+button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    background: linear-gradient(270deg,
+        #00fff0,
+        #6a5cff,
+        #ff2fdc,
+        #00fff0
+    );
+    background-size: 400% 400%;
+    animation: borderMove 5s linear infinite;
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+}
+
+@keyframes borderMove {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 400% 50%; }
+}
+
+/* Hover effects */
+button:hover {
+    transform: translateY(-4px) scale(1.03);
+}
+
+/* Click */
+button:active {
+    transform: scale(0.96);
+}
+
+/* Mode buttons */
+.mode {
+    width: 100%;
+    margin-top: 14px;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 12px;
+    opacity: 0.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h1>🎨 Color Studio Pro</h1>
+    <div class="subtitle">RGB • Auto • Gradient</div>
+
+    <div class="preview" id="preview"></div>
+
+    <div class="control">
+        <div class="label-row"><span>Red</span><span id="rVal">0</span></div>
+        <input type="range" id="red" min="0" max="255">
+    </div>
+
+    <div class="control">
+        <div class="label-row"><span>Green</span><span id="gVal">0</span></div>
+        <input type="range" id="green" min="0" max="255">
+    </div>
+
+    <div class="control">
+        <div class="label-row"><span>Blue</span><span id="bVal">0</span></div>
+        <input type="range" id="blue" min="0" max="255">
+    </div>
+
+    <div class="rgb-text" id="rgbText">rgb(0,0,0)</div>
+
+    <div class="buttons">
+        <button onclick="copyRGB()">COPY RGB</button>
+        <button onclick="resetAll()">RESET</button>
+    </div>
+
+    <button class="mode" onclick="toggleAuto()">AUTO RGB MODE</button>
+    <button class="mode" onclick="toggleGradient()">GRADIENT MODE</button>
+
+    <footer>Mini Project • HTML CSS JS</footer>
+</div>
+
+<script>
+const r = document.getElementById("red");
+const g = document.getElementById("green");
+const b = document.getElementById("blue");
+
+const rv = document.getElementById("rVal");
+const gv = document.getElementById("gVal");
+const bv = document.getElementById("bVal");
+
+const preview = document.getElementById("preview");
+const rgbText = document.getElementById("rgbText");
+
+let auto = null;
+let gradient = null;
+
+function update() {
+    const color = `rgb(${r.value},${g.value},${b.value})`;
+    document.body.style.background = color;
+    preview.style.background = color;
+    rgbText.textContent = color;
+    rv.textContent = r.value;
+    gv.textContent = g.value;
+    bv.textContent = b.value;
+}
+
+function copyRGB() {
+    navigator.clipboard.writeText(rgbText.textContent);
+    alert("RGB copied!");
+}
+
+function resetAll() {
+    stopAuto();
+    stopGradient();
+    r.value = g.value = b.value = 0;
+    update();
+}
+
+function toggleAuto() {
+    gradient && stopGradient();
+    auto ? stopAuto() : startAuto();
+}
+
+function startAuto() {
+    auto = setInterval(() => {
+        r.value = (parseInt(r.value) + 2) % 255;
+        g.value = (parseInt(g.value) + 3) % 255;
+        b.value = (parseInt(b.value) + 4) % 255;
+        update();
+    }, 40);
+}
+
+function stopAuto() {
+    clearInterval(auto);
+    auto = null;
+}
+
+function toggleGradient() {
+    auto && stopAuto();
+    gradient ? stopGradient() : startGradient();
+}
+
+function startGradient() {
+    let angle = 0;
+    gradient = setInterval(() => {
+        angle++;
+        preview.style.background =
+            `linear-gradient(${angle}deg,
+            rgb(${angle%255},80,255),
+            rgb(255,${angle%255},80),
+            rgb(80,255,${angle%255}))`;
+        rgbText.textContent = "Animated Gradient";
+    }, 30);
+}
+
+function stopGradient() {
+    clearInterval(gradient);
+    gradient = null;
+    update();
+}
+
+r.oninput = g.oninput = b.oninput = () => {
+    stopAuto();
+    stopGradient();
+    update();
+};
+</script>
+
+</body>
+</html>
